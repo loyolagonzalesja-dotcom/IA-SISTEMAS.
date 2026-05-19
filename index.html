@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA en Ingeniería de Sistemas — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050810; --surface: #0d1221;
+    --accent: #4af4c2; --accent2: #7c6cff; --accent3: #ff6b6b;
+    --text: #e8f0fe; --muted: #6b7ea8;
+    --border: rgba(74,244,194,0.15);
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; overflow-x: hidden; line-height: 1.7; }
+  body::before { content:''; position:fixed; inset:0; background-image: linear-gradient(rgba(74,244,194,0.04) 1px,transparent 1px), linear-gradient(90deg,rgba(74,244,194,0.04) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+
+  .orb { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; opacity:0.28; animation:drift 20s ease-in-out infinite alternate; }
+  .orb-1 { width:500px; height:500px; background:var(--accent2); top:-100px; left:-100px; }
+  .orb-2 { width:400px; height:400px; background:var(--accent); bottom:-80px; right:-80px; animation-delay:-7s; }
+  .orb-3 { width:300px; height:300px; background:var(--accent3); top:40%; left:50%; animation-delay:-14s; }
+  @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,20px) scale(1.1)} }
+
+  .page { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:0 2rem; }
+
+  nav { position:sticky; top:0; background:rgba(5,8,16,0.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); z-index:100; }
+  .nav-inner { max-width:900px; margin:0 auto; padding:1.1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-family:var(--font-display); font-size:0.85rem; font-weight:800; color:var(--accent); letter-spacing:0.12em; text-transform:uppercase; }
+  .nav-links { display:flex; gap:1.4rem; list-style:none; }
+  .nav-links a { font-size:0.68rem; color:var(--muted); text-decoration:none; letter-spacing:0.08em; transition:color 0.2s; }
+  .nav-links a:hover { color:var(--accent); }
+
+  .hero { padding:6rem 0 3rem; }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:0.68rem; color:var(--accent); letter-spacing:0.15em; text-transform:uppercase; border:1px solid var(--border); padding:6px 14px; border-radius:100px; margin-bottom:2rem; animation:fadeUp 0.6s ease both; }
+  .badge-dot { width:6px; height:6px; background:var(--accent); border-radius:50%; animation:pulse 2s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero-title { font-family:var(--font-display); font-size:clamp(2.8rem,8vw,5rem); font-weight:800; line-height:1.05; letter-spacing:-0.02em; margin-bottom:1.5rem; animation:fadeUp 0.7s ease 0.1s both; }
+  .hero-title .l2 { display:block; color:var(--accent); }
+  .hero-title .l3 { display:block; color:var(--accent2); }
+  .hero-desc { font-size:1rem; color:var(--muted); max-width:580px; margin-bottom:2.5rem; animation:fadeUp 0.7s ease 0.2s both; line-height:1.9; }
+  .hero-cta { display:flex; gap:1rem; flex-wrap:wrap; animation:fadeUp 0.7s ease 0.3s both; }
+  .btn { font-family:var(--font-mono); font-size:0.8rem; letter-spacing:0.08em; padding:12px 24px; border-radius:6px; text-decoration:none; cursor:pointer; transition:all 0.2s; border:none; display:inline-block; }
+  .btn-primary { background:var(--accent); color:#050810; font-weight:500; }
+  .btn-primary:hover { background:#6fffd8; transform:translateY(-1px); }
+  .btn-outline { background:transparent; color:var(--accent); border:1px solid var(--border); }
+  .btn-outline:hover { border-color:var(--accent); background:rgba(74,244,194,0.06); }
+  .scroll-hint { display:flex; align-items:center; gap:8px; font-size:0.68rem; color:var(--muted); margin-top:2.5rem; animation:fadeUp 0.7s ease 0.5s both; }
+  .scroll-arrow { animation:bounce 1.8s ease infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+
+  .section { padding:4rem 0; border-top:1px solid var(--border); }
+  .section-label { font-size:0.65rem; color:var(--accent); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:0.5rem; }
+  .section-title { font-family:var(--font-display); font-size:clamp(1.6rem,4vw,2.4rem); font-weight:700; margin-bottom:1.5rem; }
+
+  .chart-wrap { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.8rem; margin:4rem 0; }
+  .chart-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.8rem; }
+  .chart-area { position:relative; height:280px; }
+  .chart-footer { font-size:0.68rem; color:var(--muted); margin-top:1rem; }
+  .legend-item { display:flex; align-items:center; gap:6px; font-size:0.72rem; color:var(--muted); }
+  .legend-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:2.5rem 0; }
+  .stat-cell { background:var(--surface); padding:1.5rem; }
+  .stat-num { font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--accent); line-height:1; margin-bottom:0.4rem; }
+  .stat-label { font-size:0.75rem; color:var(--muted); line-height:1.5; }
+
+  .timeline { position:relative; padding-left:2rem; }
+  .timeline::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:var(--border); }
+  .tl-item { position:relative; padding-bottom:2.5rem; }
+  .tl-item:last-child { padding-bottom:0; }
+  .tl-dot { position:absolute; left:-2rem; top:4px; width:10px; height:10px; border-radius:50%; background:var(--accent); transform:translateX(-4.5px); box-shadow:0 0 12px var(--accent); }
+  .tl-dot.p { background:var(--accent2); box-shadow:0 0 12px var(--accent2); }
+  .tl-dot.r { background:var(--accent3); box-shadow:0 0 12px var(--accent3); }
+  .tl-dot.g { background:var(--muted); box-shadow:none; }
+  .tl-date { font-size:0.65rem; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.3rem; }
+  .tl-title { font-family:var(--font-display); font-size:1rem; font-weight:700; margin-bottom:0.4rem; }
+  .tl-desc { font-size:0.82rem; color:var(--muted); line-height:1.8; }
+
+  .card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1rem; margin-top:1.5rem; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; transition:border-color 0.2s, transform 0.2s; }
+  .card:hover { border-color:rgba(74,244,194,0.4); transform:translateY(-2px); }
+  .card.danger:hover { border-color:rgba(255,107,107,0.4); }
+  .card-icon { font-size:1.4rem; margin-bottom:1rem; }
+  .card-title { font-family:var(--font-display); font-size:1rem; font-weight:700; margin-bottom:0.5rem; }
+  .card-body { font-size:0.8rem; color:var(--muted); line-height:1.8; }
+
+  .tag { display:inline-block; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; padding:3px 10px; border-radius:100px; margin-bottom:0.8rem; }
+  .tag-g { background:rgba(74,244,194,0.1); color:var(--accent); }
+  .tag-r { background:rgba(255,107,107,0.1); color:var(--accent3); }
+  .tag-p { background:rgba(124,108,255,0.1); color:var(--accent2); }
+
+  .tool-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.8rem; display:flex; flex-direction:column; gap:0.8rem; transition:border-color 0.2s, transform 0.2s; }
+  .tool-card:hover { border-color:rgba(124,108,255,0.5); transform:translateY(-2px); }
+  .tool-name { font-family:var(--font-display); font-size:1.2rem; font-weight:700; }
+  .tool-desc { font-size:0.82rem; color:var(--muted); line-height:1.8; }
+  .tool-uses { display:flex; flex-wrap:wrap; gap:6px; margin-top:0.4rem; }
+  .tool-use { font-size:0.65rem; padding:3px 10px; border-radius:100px; border:1px solid var(--border); color:var(--muted); }
+
+  .subsection-title { font-family:var(--font-display); font-size:0.85rem; font-weight:700; margin:2rem 0 0.8rem; }
+
+  footer { border-top:1px solid var(--border); padding:2rem 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; font-size:0.7rem; color:var(--muted); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .reveal { opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="logo">IA · Ing. Sistemas</span>
+    <ul class="nav-links">
+      <li><a href="#concepto">Concepto</a></li>
+      <li><a href="#historia">Historia</a></li>
+      <li><a href="#herramientas">Herramientas</a></li>
+      <li><a href="#impacto">Impacto</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Presentación · Ingeniería de Sistemas · 2026
+    </div>
+    <h1 class="hero-title">
+      Inteligencia Artificial
+      <span class="l2">en Ingeniería</span>
+      <span class="l3">de Sistemas</span>
+    </h1>
+    <p class="hero-desc">
+      Cómo la IA está transformando el desarrollo de software,
+      la automatización, la ciberseguridad y el aprendizaje tecnológico.
+    </p>
+    <div class="hero-cta">
+      <a href="#concepto" class="btn btn-primary">Ver presentación</a>
+      <a href="#herramientas" class="btn btn-outline">Herramientas de IA</a>
+    </div>
+    <div class="scroll-hint">
+      <span class="scroll-arrow">↓</span>
+      <span>desplázate para explorar</span>
+    </div>
+  </section>
+
+  <!-- GRÁFICA -->
+  <div class="chart-wrap reveal">
+    <div class="chart-header">
+      <div>
+        <div class="section-label" style="margin-bottom:0.2rem">// adopcion_global</div>
+        <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">Crecimiento de la IA — 2019 a 2026</div>
+      </div>
+      <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span><span>Inversión global (USD B)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--accent2)"></span><span>Modelos disponibles</span></div>
+      </div>
+    </div>
+    <div class="chart-area"><canvas id="aiChart"></canvas></div>
+    <div class="chart-footer">Fuentes: Stanford HAI AI Index, PitchBook · cifras 2025–2026 proyectadas</div>
+  </div>
+
+  <!-- ¿QUÉ ES LA IA? -->
+  <section class="section reveal" id="concepto">
+    <div class="section-label">// concepto_ia</div>
+    <h2 class="section-title">¿Qué es la Inteligencia Artificial?</h2>
+    <p style="font-size:0.9rem;color:var(--muted);line-height:2;max-width:700px;">
+      La Inteligencia Artificial es una rama de la informática que desarrolla sistemas capaces de realizar tareas
+      que normalmente requieren inteligencia humana: aprender de datos, reconocer patrones,
+      analizar información y tomar decisiones de forma autónoma.
+    </p>
+    <p style="font-size:0.9rem;color:var(--muted);line-height:2;max-width:700px;margin-top:1rem;">
+      En Ingeniería de Sistemas, la IA no es solo un tema teórico — ya forma parte activa
+      del ciclo de desarrollo de software, la ciberseguridad y la gestión de infraestructura tecnológica.
+    </p>
+    <div class="stat-grid">
+      <div class="stat-cell">
+        <div class="stat-num">+60%</div>
+        <div class="stat-label">de estudiantes usan IA como apoyo académico (EDUCAUSE 2024)</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">~40%</div>
+        <div class="stat-label">del código nuevo se escribe con asistencia de IA en 2026</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">4 áreas</div>
+        <div class="stat-label">donde la IA impacta la ingeniería: desarrollo, seguridad, automatización y educación</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">+4800</div>
+        <div class="stat-label">modelos de IA disponibles públicamente en 2026</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORIA -->
+  <section class="section reveal" id="historia">
+    <div class="section-label">// linea_de_tiempo</div>
+    <h2 class="section-title">Breve historia de la IA</h2>
+    <div class="timeline" style="margin-top:2rem;">
+      <div class="tl-item">
+        <div class="tl-dot g"></div>
+        <div class="tl-date">1950</div>
+        <div class="tl-title">Alan Turing propone las máquinas inteligentes</div>
+        <div class="tl-desc">En su artículo "Computing Machinery and Intelligence", Turing plantea la pregunta: ¿pueden las máquinas pensar? Propone el Test de Turing como criterio de inteligencia artificial.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot g"></div>
+        <div class="tl-date">1956</div>
+        <div class="tl-title">Nace el término "Inteligencia Artificial"</div>
+        <div class="tl-desc">En la conferencia de Dartmouth, John McCarthy acuña oficialmente el término IA. Se considera el punto de partida formal de la disciplina como campo de investigación científica.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot p"></div>
+        <div class="tl-date">1980s – 2000s</div>
+        <div class="tl-title">Auge del machine learning</div>
+        <div class="tl-desc">Las redes neuronales y los algoritmos de aprendizaje automático dan resultados reales. La IA pasa de reglas programadas manualmente a aprender de datos.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot r"></div>
+        <div class="tl-date">2017 – 2021</div>
+        <div class="tl-title">La revolución de los Transformers</div>
+        <div class="tl-desc">Google publica "Attention is All You Need". Esta arquitectura da origen a los grandes modelos de lenguaje (LLMs) como GPT, BERT y los modelos modernos que usamos hoy.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">2022 → hoy</div>
+        <div class="tl-title">La IA llega a todo el mundo</div>
+        <div class="tl-desc">ChatGPT alcanza 100 millones de usuarios en solo 2 meses. En 2026, la IA está integrada en editores de código, sistemas operativos, buscadores y flujos de trabajo de ingeniería.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERRAMIENTAS -->
+  <section class="section reveal" id="herramientas">
+    <div class="section-label">// herramientas_ia</div>
+    <h2 class="section-title">Herramientas de IA para ingeniería</h2>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.9;margin-bottom:1.8rem;">
+      Estas son dos de las herramientas más usadas actualmente por desarrolladores y estudiantes de sistemas:
+    </p>
+    <div class="card-grid">
+      <div class="tool-card">
+        <div style="font-size:2rem;">💬</div>
+        <div class="tag tag-g">Asistente conversacional</div>
+        <div class="tool-name">ChatGPT</div>
+        <div class="tool-desc">
+          Desarrollado por OpenAI, permite hacer preguntas en lenguaje natural y recibir respuestas detalladas. En ingeniería de sistemas se usa para entender conceptos, depurar errores, generar documentación y aprender nuevas tecnologías de forma interactiva.
+        </div>
+        <div class="tool-uses">
+          <span class="tool-use">Explicar código</span>
+          <span class="tool-use">Depurar errores</span>
+          <span class="tool-use">Documentación</span>
+          <span class="tool-use">Aprendizaje</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div style="font-size:2rem;">⌨️</div>
+        <div class="tag tag-p">Asistente de código</div>
+        <div class="tool-name">GitHub Copilot</div>
+        <div class="tool-desc">
+          Desarrollado por GitHub y OpenAI, se integra directamente en el editor (VS Code) y sugiere líneas o bloques completos mientras escribes. Reduce el tiempo de desarrollo y ayuda a descubrir patrones y buenas prácticas.
+        </div>
+        <div class="tool-uses">
+          <span class="tool-use">Autocompletar código</span>
+          <span class="tool-use">Sugerencias en tiempo real</span>
+          <span class="tool-use">Refactoring</span>
+          <span class="tool-use">Tests automáticos</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFICIOS Y RIESGOS -->
+  <section class="section reveal" id="impacto">
+    <div class="section-label">// beneficios_y_riesgos</div>
+    <h2 class="section-title">Impacto de la IA en sistemas</h2>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.9;">
+      Como toda tecnología poderosa, la IA trae ventajas claras pero también riesgos que como ingenieros debemos conocer y gestionar.
+    </p>
+
+    <div class="subsection-title" style="color:var(--accent);">✦ Beneficios</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">Automatización</div>
+        <div class="card-body">Tareas repetitivas como pruebas, despliegues y monitoreo se pueden automatizar con IA, liberando tiempo para trabajo más complejo y creativo.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚀</div>
+        <div class="card-title">Mayor productividad</div>
+        <div class="card-body">Desarrolladores que usan herramientas de IA completan tareas hasta un 55% más rápido, según estudios de GitHub y Microsoft en 2024.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🐛</div>
+        <div class="card-title">Detección de errores</div>
+        <div class="card-body">Los modelos pueden analizar código y detectar bugs, vulnerabilidades o malas prácticas antes de que lleguen a producción.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📚</div>
+        <div class="card-title">Aprendizaje personalizado</div>
+        <div class="card-body">La IA adapta explicaciones y ejercicios al nivel de cada persona, haciendo el aprendizaje de programación más accesible y efectivo.</div>
+      </div>
+    </div>
+
+    <div class="subsection-title" style="color:var(--accent3);">⚠ Riesgos</div>
+    <div class="card-grid">
+      <div class="card danger">
+        <div class="card-icon">🔌</div>
+        <div class="card-title">Dependencia tecnológica</div>
+        <div class="card-body">Confiar demasiado en la IA puede debilitar habilidades propias. Un buen ingeniero debe entender lo que la IA genera, no solo copiarlo sin criterio.</div>
+      </div>
+      <div class="card danger">
+        <div class="card-icon">🔐</div>
+        <div class="card-title">Privacidad de datos</div>
+        <div class="card-body">Compartir código privado o datos sensibles con herramientas externas puede representar un riesgo de seguridad real para proyectos y organizaciones.</div>
+      </div>
+      <div class="card danger">
+        <div class="card-icon">📋</div>
+        <div class="card-title">Plagio académico</div>
+        <div class="card-body">Usar IA para hacer trabajos sin entender el contenido es deshonestidad académica — y además no desarrolla las competencias que necesitarás como profesional.</div>
+      </div>
+      <div class="card danger">
+        <div class="card-icon">📰</div>
+        <div class="card-title">Desinformación</div>
+        <div class="card-body">Los modelos pueden generar respuestas incorrectas con mucha confianza ("alucinaciones"). Siempre hay que verificar la información técnica que produce la IA.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICACIONES -->
+  <section class="section reveal">
+    <div class="section-label">// aplicaciones_en_sistemas</div>
+    <h2 class="section-title">¿Dónde se aplica en Ingeniería de Sistemas?</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="tag tag-g">Desarrollo</div>
+        <div class="card-title">Generación de código</div>
+        <div class="card-body">Copilot, Cursor y similares sugieren funciones completas, explican código heredado y generan tests unitarios automáticamente.</div>
+      </div>
+      <div class="card">
+        <div class="tag tag-r">Ciberseguridad</div>
+        <div class="card-title">Detección de amenazas</div>
+        <div class="card-body">Sistemas de IA analizan patrones de tráfico en tiempo real para detectar intrusiones, malware y comportamientos anómalos en redes.</div>
+      </div>
+      <div class="card">
+        <div class="tag tag-p">Automatización</div>
+        <div class="card-title">DevOps inteligente</div>
+        <div class="card-body">Los pipelines CI/CD se optimizan con IA: pruebas selectivas, predicción de fallos y rollback automático ante anomalías en producción.</div>
+      </div>
+      <div class="card">
+        <div class="tag tag-g">Educación</div>
+        <div class="card-title">Aprendizaje adaptativo</div>
+        <div class="card-body">Plataformas con IA ajustan la dificultad y el contenido según el progreso de cada estudiante, mejorando la retención del conocimiento.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCLUSIÓN -->
+  <section class="section reveal">
+    <div class="section-label">// conclusion</div>
+    <h2 class="section-title">¿Qué significa esto para nosotros?</h2>
+    <p style="font-size:0.9rem;color:var(--muted);line-height:2;max-width:700px;">
+      Como estudiantes de Ingeniería de Sistemas, estamos en una posición única: no solo somos usuarios de estas herramientas,
+      sino que somos —o seremos— quienes las construyen, integran y mantienen.
+    </p>
+    <p style="font-size:0.9rem;color:var(--muted);line-height:2;max-width:700px;margin-top:1rem;">
+      La IA no reemplaza al ingeniero, pero <em style="color:var(--accent);">un ingeniero que sabe usar IA sí reemplaza a uno que no sabe.</em>
+      Por eso entender cómo funciona, qué puede hacer y cuáles son sus límites ya es una competencia fundamental en nuestra carrera.
+    </p>
+  </section>
+
+  <footer>
+    <span>IA en Ingeniería de Sistemas · 2026</span>
+    <span>Desarrollado con HTML, CSS, JavaScript y herramientas de IA</span>
+  </footer>
+
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const labels = ['2019','2020','2021','2022','2023','2024','2025','2026'];
+  const invest  = [37, 50, 93, 190, 320, 680, 1100, 1800];
+  const models  = [12, 18, 35, 90, 210, 580, 1800, 4800];
+  const ctx = document.getElementById('aiChart').getContext('2d');
+  const gG = ctx.createLinearGradient(0,0,0,280);
+  gG.addColorStop(0,'rgba(74,244,194,0.22)'); gG.addColorStop(1,'rgba(74,244,194,0)');
+  const gP = ctx.createLinearGradient(0,0,0,280);
+  gP.addColorStop(0,'rgba(124,108,255,0.18)'); gP.addColorStop(1,'rgba(124,108,255,0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'Inversión', data:invest, borderColor:'#4af4c2', backgroundColor:gG, borderWidth:2.5, pointBackgroundColor:'#4af4c2', pointRadius:5, pointHoverRadius:8, tension:0.45, fill:true, yAxisID:'y' },
+        { label:'Modelos', data:models, borderColor:'#7c6cff', backgroundColor:gP, borderWidth:2.5, pointBackgroundColor:'#7c6cff', pointRadius:5, pointHoverRadius:8, tension:0.45, fill:true, yAxisID:'y2' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:1800, easing:'easeInOutQuart' },
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          backgroundColor:'#0d1221', borderColor:'rgba(74,244,194,0.3)', borderWidth:1,
+          titleColor:'#e8f0fe', bodyColor:'#6b7ea8', padding:12,
+          titleFont:{ family:"'DM Mono', monospace", size:12 },
+          bodyFont:{ family:"'DM Mono', monospace", size:11 },
+          callbacks:{ label: c => c.datasetIndex===0 ? `  Inversión: $${c.raw.toLocaleString()}B` : `  Modelos: ${c.raw.toLocaleString()}` }
+        }
+      },
+      scales:{
+        x:{ grid:{color:'rgba(74,244,194,0.06)'}, ticks:{color:'#6b7ea8', font:{family:"'DM Mono', monospace", size:11}} },
+        y:{ position:'left', grid:{color:'rgba(74,244,194,0.06)'}, ticks:{ color:'#4af4c2', font:{family:"'DM Mono', monospace", size:10}, callback: v=>`$${v>=1000?(v/1000).toFixed(1)+'T':v+'B'}` } },
+        y2:{ position:'right', grid:{display:false}, ticks:{ color:'#7c6cff', font:{family:"'DM Mono', monospace", size:10}, callback: v=>v>=1000?(v/1000).toFixed(1)+'k':v } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
